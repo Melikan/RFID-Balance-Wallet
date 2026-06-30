@@ -1,0 +1,302 @@
+﻿<Window x:Class="Playland.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Playland — E-Cüzdan"
+        Height="780" Width="1280"
+        MinHeight="680" MinWidth="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E1B4B"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="BgBrush" Color="#1E1B4B"/>
+        <SolidColorBrush x:Key="CardBrush" Color="#2A2758"/>
+        <SolidColorBrush x:Key="CardBorderBrush" Color="#4C4688"/>
+        <SolidColorBrush x:Key="NeonPinkBrush" Color="#FF2D95"/>
+        <SolidColorBrush x:Key="TurquoiseBrush" Color="#2DD4BF"/>
+        <SolidColorBrush x:Key="GoldBrush" Color="#FFD700"/>
+        <SolidColorBrush x:Key="LoadBrush" Color="#10B981"/>
+        <SolidColorBrush x:Key="SpendBrush" Color="#EF4444"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#A5B4FC"/>
+
+        <Style x:Key="PlaylandCard" TargetType="Border">
+            <Setter Property="Background" Value="#332A2758"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="Padding" Value="24"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#FF2D95" BlurRadius="18" ShadowDepth="0" Opacity="0.25"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PanelTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource GoldBrush}"/>
+            <Setter Property="Margin" Value="0,0,0,18"/>
+        </Style>
+
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PlaylandTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#1A1738"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#4C4688"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Üst başlık -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="🎡" FontSize="34" Margin="0,0,12,0"/>
+                <StackPanel>
+                    <TextBlock Text="PLAYLAND" FontSize="32" FontWeight="Bold" Foreground="{StaticResource NeonPinkBrush}"/>
+                    <TextBlock Text="RFID E-Cüzdan &amp; Bakiye Yönetimi" FontSize="14" Foreground="{StaticResource MutedBrush}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Gizli ayarlar köşesi -->
+            <Button x:Name="SettingsToggleButton"
+                    Content="⚙"
+                    Width="36" Height="36"
+                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Background="Transparent" BorderThickness="0"
+                    Foreground="#66FFFFFF" FontSize="18" Cursor="Hand"
+                    ToolTip="Ayarlar"
+                    Click="SettingsToggleButton_Click"/>
+        </Grid>
+
+        <!-- Gizli ayarlar paneli -->
+        <Border x:Name="SettingsPanel"
+                Grid.Row="0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="0,44,0,0"
+                Background="#CC1A1738"
+                BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="14"
+                Visibility="Collapsed"
+                Panel.ZIndex="10">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="COM:" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="ComPortComboBox" Width="100" Height="32" VerticalAlignment="Center"/>
+                <TextBlock Text="Baud:" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="10,0,8,0"/>
+                <ComboBox x:Name="BaudRateComboBox" Width="90" Height="32" VerticalAlignment="Center"/>
+                <Button x:Name="ConnectButton"
+                        Content="Bağlan"
+                        Width="90" Height="32" Margin="10,0,0,0"
+                        Background="{StaticResource TurquoiseBrush}"
+                        Foreground="#1E1B4B" FontWeight="SemiBold"
+                        BorderThickness="0" Cursor="Hand"
+                        Click="ConnectButton_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 3 ana panel -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Sol: Müşteri Kartı -->
+            <Border Grid.Column="0" Style="{StaticResource PlaylandCard}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Müşteri Kartı" Style="{StaticResource PanelTitle}"/>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="KART UID"
+                                   FontSize="13" Foreground="{StaticResource MutedBrush}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="CardUidText"
+                                   Text="—"
+                                   FontSize="18" FontFamily="Consolas"
+                                   Foreground="{StaticResource TurquoiseBrush}"
+                                   HorizontalAlignment="Center" Margin="0,4,0,24"/>
+
+                        <TextBlock x:Name="CustomerNameText"
+                                   Text="Kart Bekleniyor..."
+                                   FontSize="34" FontWeight="Bold"
+                                   Foreground="White"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,28"/>
+
+                        <TextBlock Text="MEVCUT BAKİYE"
+                                   FontSize="14" Foreground="{StaticResource GoldBrush}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="BalanceText"
+                                   Text="—"
+                                   FontSize="64" FontWeight="Bold"
+                                   Foreground="{StaticResource GoldBrush}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,8,0,0"/>
+                    </StackPanel>
+
+                    <!-- Müşteri Kayıt -->
+                    <Border Grid.Row="2"
+                            Background="#221F45" CornerRadius="12" Padding="12" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Müşteri Kayıt" FontWeight="SemiBold"
+                                       Foreground="{StaticResource NeonPinkBrush}" Margin="0,0,0,8"/>
+                            <TextBox x:Name="RegisterNameTextBox"
+                                     Style="{StaticResource PlaylandTextBox}"
+                                     MaxLength="16"
+                                     ToolTip="Maksimum 16 karakter"/>
+                            <Button x:Name="RegisterButton"
+                                    Content="Adı Karta Yaz"
+                                    Style="{StaticResource ActionButton}"
+                                    Background="{StaticResource NeonPinkBrush}"
+                                    Click="RegisterButton_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Orta: Bakiye Yükle -->
+            <Border Grid.Column="2" Style="{StaticResource PlaylandCard}">
+                <StackPanel>
+                    <TextBlock Text="Bakiye Yükle" Style="{StaticResource PanelTitle}"/>
+
+                    <Button x:Name="QuickLoad100Button"
+                            Content="Hızlı Yükle: 100 TL"
+                            Style="{StaticResource ActionButton}"
+                            Background="{StaticResource LoadBrush}"
+                            Click="QuickLoad100Button_Click"/>
+                    <Button x:Name="QuickLoad500Button"
+                            Content="Hızlı Yükle: 500 TL"
+                            Style="{StaticResource ActionButton}"
+                            Background="{StaticResource TurquoiseBrush}"
+                            Click="QuickLoad500Button_Click"/>
+
+                    <Separator Margin="0,12" Background="#44FFFFFF"/>
+
+                    <TextBlock Text="Manuel Miktar (TL)" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                    <TextBox x:Name="LoadAmountTextBox"
+                             Style="{StaticResource PlaylandTextBox}"/>
+                    <Button x:Name="LoadButton"
+                            Content="Yükle"
+                            Style="{StaticResource ActionButton}"
+                            Background="#059669"
+                            FontSize="18"
+                            Click="LoadButton_Click"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Sağ: Harcama / Oyunlar -->
+            <Border Grid.Column="4" Style="{StaticResource PlaylandCard}">
+                <StackPanel>
+                    <TextBlock Text="Harcama / Oyunlar" Style="{StaticResource PanelTitle}"/>
+
+                    <Button x:Name="BumperCarsButton"
+                            Content="Çarpışan Araba (100 TL)"
+                            Style="{StaticResource ActionButton}"
+                            Background="{StaticResource SpendBrush}"
+                            Click="BumperCarsButton_Click"/>
+                    <Button x:Name="CarouselButton"
+                            Content="Atlı Karınca (50 TL)"
+                            Style="{StaticResource ActionButton}"
+                            Background="#DC2626"
+                            Click="CarouselButton_Click"/>
+                    <Button x:Name="HauntedHouseButton"
+                            Content="Korku Tüneli (150 TL)"
+                            Style="{StaticResource ActionButton}"
+                            Background="{StaticResource NeonPinkBrush}"
+                            Click="HauntedHouseButton_Click"/>
+
+                    <Separator Margin="0,12" Background="#44FFFFFF"/>
+
+                    <TextBlock Text="Manuel Harcama (TL)" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                    <TextBox x:Name="SpendAmountTextBox"
+                             Style="{StaticResource PlaylandTextBox}"/>
+                    <Button x:Name="SpendButton"
+                            Content="Öde"
+                            Style="{StaticResource ActionButton}"
+                            Background="#B91C1C"
+                            FontSize="18"
+                            Click="SpendButton_Click"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Snackbar bildirim çubuğu -->
+        <Border x:Name="SnackbarBorder"
+                Grid.Row="2"
+                Margin="0,16,0,0"
+                CornerRadius="12"
+                Padding="18,14"
+                Background="#CC2A2758"
+                BorderBrush="{StaticResource TurquoiseBrush}"
+                BorderThickness="1"
+                Visibility="Collapsed">
+            <TextBlock x:Name="SnackbarText"
+                       Text=""
+                       FontSize="16" FontWeight="SemiBold"
+                       Foreground="White"
+                       TextAlignment="Center"/>
+        </Border>
+
+        <!-- Alt durum çubuğu -->
+        <Grid Grid.Row="3" Margin="0,10,0,0">
+            <TextBlock x:Name="StatusText"
+                       Text="Hazır — COM portundan okuyucuya bağlanın."
+                       Foreground="#88FFFFFF" FontSize="12"/>
+            <TextBlock x:Name="ConnectionStatusText"
+                       Text="Bağlantı: Kapalı"
+                       HorizontalAlignment="Right"
+                       Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+        </Grid>
+    </Grid>
+</Window>
